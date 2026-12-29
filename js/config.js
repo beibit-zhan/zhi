@@ -5,7 +5,7 @@
    осы браузерде сақталады, оқытушы басқа студенттерді көрмейді.
    ============================================================ */
 window.CONFIG = {
-  API_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbzIdisZeTFubOnkmPWLnP5DlJDEuu9YVtrnicuyPdU_bzhnoBqU3sel90O0llLZPwjznQ/exec",
 
   PASS_PERCENT: 73,        // бөлім тестінен өту шегі (УМК: 15 сұрақтың 11-і)
   TEST_QUESTIONS: 15,      // бөлім тестіндегі сұрақ саны
