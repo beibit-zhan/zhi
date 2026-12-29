@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Камера және экран көмекшісі</title>
+<style>
+body{font:17px/1.5 "Segoe UI",Arial,sans-serif;margin:0;background:#f3f6f8;color:#17303c}
+main{max-width:920px;margin:auto;padding:24px 16px}
+h1{font-size:26px;margin:0 0 6px}
+button{font:inherit;padding:10px 16px;margin:4px 6px 4px 0;border:1px solid #0b6b75;border-radius:6px;background:#0b6b75;color:#fff;cursor:pointer}
+button:disabled{background:#c9d3d8;border-color:#c9d3d8;color:#52646d;cursor:default}
+video,canvas{width:100%;background:#17303c;border-radius:8px;margin-top:12px}
+#msg{min-height:1.6em;font-weight:600}
+label{display:block;margin:8px 0}
+</style></head><body><main>
+<h1>Камера және экран көмекшісі</h1>
+<p>Камерадан немесе экраннан бір кадр түсіріп, ЖИ ассистентіне жүктеуге дайындайды. Кадр ешқайда жіберілмейді, тек осы компьютерде өңделеді.</p>
+<label><input type="checkbox" id="ok"> Кадрда бөтен адам, құжат, құпиясөз не чат жоқ екенін тексердім</label>
+<button id="cam" disabled>Камераны қосу</button><button id="scr" disabled>Экранды көрсету</button>
+<button id="shot" disabled>Кадр түсіру</button><button id="stop" disabled>Тоқтату</button>
+<p id="msg" role="status">Алдымен қауіпсіздік белгісін қойыңыз.</p>
+<video id="v" autoplay playsinline muted></video><canvas id="c" hidden></canvas>
+<p>Кадрдың қажетсіз бөлігін жасыру үшін түсірілген суреттің үстімен тінтуірді басып жүргізіңіз.</p>
+<button id="save" disabled>PNG сақтау</button>
+</main><script>
+const $=id=>document.getElementById(id),v=$('v'),c=$('c'),x=c.getContext('2d');let s=null,p=null;
+const say=t=>$('msg').textContent=t;
+const live=on=>{$('shot').disabled=$('stop').disabled=!on};
+$('ok').onchange=e=>{$('cam').disabled=$('scr').disabled=!e.target.checked;if(!e.target.checked)stop();say(e.target.checked?'Көзді таңдаңыз.':'Алдымен қауіпсіздік белгісін қойыңыз.')};
+function stop(){if(s)s.getTracks().forEach(t=>t.stop());s=null;v.srcObject=null;live(false)}
+async function start(kind){stop();try{
+ const m=navigator.mediaDevices;if(!m)throw new Error('браузер қолдамайды');
+ s=await(kind==='cam'?m.getUserMedia({video:true}):m.getDisplayMedia({video:true}));
+ v.srcObject=s;live(true);s.getVideoTracks()[0].onended=()=>{stop();say('Көрсету тоқтатылды.')};say('Тікелей көрініс қосулы.')
+}catch(e){say('Қосылмады: '+e.message)}}
+$('cam').onclick=()=>start('cam');$('scr').onclick=()=>start('scr');
+$('stop').onclick=()=>{stop();say('Көрсету тоқтатылды.')};
+$('shot').onclick=()=>{if(!v.videoWidth){say('Кадр әлі дайын емес.');return}c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);c.hidden=false;$('save').disabled=false;say('Кадр түсірілді. Қажетсіз бөлігін жасырыңыз.')};
+const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.onpointerdown=e=>{p=pos(e);c.setPointerCapture(e.pointerId)};
+c.onpointerup=e=>{if(!p)return;const q=pos(e);x.fillStyle='#17303c';x.fillRect(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]));p=null};
+$('save').onclick=()=>{const a=document.createElement('a');a.download='kadr.png';a.href=c.toDataURL('image/png');a.click();say('PNG сақталды.')};
+</script></body></html>
